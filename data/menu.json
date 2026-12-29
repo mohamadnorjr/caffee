@@ -1,0 +1,130 @@
+{
+  "categories": [
+    {
+      "id": "hot",
+      "name_ar": "مشروبات ساخنة",
+      "name_en": "Hot Drinks"
+    },
+    {
+      "id": "cold",
+      "name_ar": "مشروبات باردة",
+      "name_en": "Cold Drinks"
+    },
+    {
+      "id": "cocktails",
+      "name_ar": "كوكتيلات",
+      "name_en": "Cocktails"
+    },
+    {
+      "id": "shisha",
+      "name_ar": "أركيلة",
+      "name_en": "Shisha"
+    },
+    {
+      "id": "desserts",
+      "name_ar": "حلويات",
+      "name_en": "Desserts"
+    }
+  ],
+  "items": [
+    {
+      "id": "1",
+      "category": "hot",
+      "name_ar": "إسبريسو",
+      "name_en": "Espresso",
+      "desc_ar": "قهوة إيطالية مركزة",
+      "desc_en": "Strong Italian coffee",
+      "price": 15000,
+      "available": true,
+      "image": "uploads/espresso.jpg"
+    },
+    {
+      "id": "2",
+      "category": "hot",
+      "name_ar": "كابتشينو",
+      "name_en": "Cappuccino",
+      "desc_ar": "إسبريسو مع حليب رغوي",
+      "desc_en": "Espresso with foamed milk",
+      "price": 20000,
+      "available": true,
+      "image": "uploads/cappuccino.jpg"
+    },
+    {
+      "id": "3",
+      "category": "hot",
+      "name_ar": "لاتيه",
+      "name_en": "Latte",
+      "desc_ar": "إسبريسو مع حليب كريمي",
+      "desc_en": "Espresso with creamy milk",
+      "price": 22000,
+      "available": true,
+      "image": "uploads/latte.jpg"
+    },
+    {
+      "id": "4",
+      "category": "cold",
+      "name_ar": "آيس لاتيه",
+      "name_en": "Iced Latte",
+      "desc_ar": "لاتيه مثلج منعش",
+      "desc_en": "Refreshing iced latte",
+      "price": 25000,
+      "available": true,
+      "image": "uploads/iced_latte.jpg"
+    },
+    {
+      "id": "5",
+      "category": "cocktails",
+      "name_ar": "موهيتو كيوي",
+      "name_en": "Kiwi Mojito",
+      "desc_ar": "كوكتيل كيوي منعش",
+      "desc_en": "Refreshing kiwi cocktail",
+      "price": 30000,
+      "available": true,
+      "image": "uploads/kiwi_mojito.jpg"
+    },
+    {
+      "id": "6",
+      "category": "shisha",
+      "name_ar": "أركيلة تفاح",
+      "name_en": "Apple Shisha",
+      "desc_ar": "نكهة تفاح كلاسيكية",
+      "desc_en": "Classic apple flavor",
+      "price": 50000,
+      "available": true,
+      "image": "uploads/shisha_apple.jpg"
+    },
+    {
+      "id": "7",
+      "category": "shisha",
+      "name_ar": "أركيلة عنب",
+      "name_en": "Grape Shisha",
+      "desc_ar": "نكهة عنب مميزة",
+      "desc_en": "Premium grape flavor",
+      "price": 50000,
+      "available": true,
+      "image": "uploads/shisha_grape.jpg"
+    },
+    {
+      "id": "8",
+      "category": "desserts",
+      "name_ar": "ترليتشا بستاشيو",
+      "name_en": "Pistachio Treliche",
+      "desc_ar": "قشطوطة بنكهة الفستق",
+      "desc_en": "Creamy pistachio dessert",
+      "price": 35000,
+      "available": true,
+      "image": "uploads/pistachio.jpg"
+    },
+    {
+      "id": "9",
+      "category": "desserts",
+      "name_ar": "ترليتشا لوتس",
+      "name_en": "Lotus Treliche",
+      "desc_ar": "قشطوطة بنكهة اللوتس",
+      "desc_en": "Creamy lotus dessert",
+      "price": 35000,
+      "available": true,
+      "image": "uploads/lotus.jpg"
+    }
+  ]
+}

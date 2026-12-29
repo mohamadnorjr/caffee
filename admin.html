@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم | نوفيلا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a1a1a; --secondary: #c9a86c; --bg: #f5f2eb; --card: #fff;
+      --danger: #c0392b; --success: #27ae60; --waiter: #e67e22; --border: #e0d8cc;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--primary); min-height: 100vh; }
+    #loginScreen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+    .login-box {
+      background: white; padding: 36px 28px; border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1); width: 100%; max-width: 360px; text-align: center;
+    }
+    .login-box h1 { font-size: 1.4rem; margin-bottom: 6px; }
+    .login-box p { color: #777; margin-bottom: 22px; font-size: 0.9rem; }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--border);
+      border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 1rem;
+      margin-bottom: 12px; background: #fafafa;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--secondary); }
+    .btn {
+      padding: 12px 20px; border: none; border-radius: 10px;
+      font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: var(--secondary); width: 100%; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; padding: 8px 12px; font-size: 0.85rem; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--primary); }
+    .btn-sm { padding: 7px 12px; font-size: 0.85rem; }
+    .error-msg { color: var(--danger); font-size: 0.9rem; margin-top: 8px; display: none; }
+    #adminScreen { display: none; }
+    header {
+      background: var(--primary); color: white; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50;
+    }
+    header h1 { font-size: 1.05rem; color: var(--secondary); }
+    .tabs {
+      display: flex; gap: 0; background: white; border-bottom: 1px solid var(--border);
+      position: sticky; top: 52px; z-index: 40; overflow-x: auto;
+    }
+    .tab {
+      flex-shrink: 0; text-align: center; padding: 12px 14px; cursor: pointer;
+      font-weight: 600; font-size: 0.88rem; border-bottom: 3px solid transparent; color: #777;
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--secondary); }
+    .container { max-width: 900px; margin: 0 auto; padding: 18px 14px 50px; }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px;
+      margin-bottom: 10px; border: 1px solid var(--border);
+    }
+    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .item-info h3 { font-size: 1rem; margin-bottom: 3px; }
+    .item-info .meta { font-size: 0.82rem; color: #777; }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: 600; }
+    .badge-available { background: #d4edda; color: #155724; }
+    .badge-hidden { background: #f8d7da; color: #721c24; }
+    .badge-pending { background: #fff3cd; color: #856404; }
+    .badge-done, .badge-accepted { background: #d4edda; color: #155724; }
+    .badge-rejected { background: #f8d7da; color: #721c24; }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 100; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: white; border-radius: 16px; padding: 22px;
+      width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-content h2 { margin-bottom: 14px; font-size: 1.15rem; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.88rem; margin-bottom: 3px; font-weight: 600; }
+    .form-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .form-actions .btn { flex: 1; }
+    .empty-state { text-align: center; padding: 40px 20px; color: #888; }
+    .hint { font-size: 0.8rem; color: #999; margin-bottom: 12px; }
+    .settings-note {
+      background: #fff8e6; border: 1px solid #f0d78c; border-radius: 10px;
+      padding: 12px; font-size: 0.85rem; color: #856404; margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="loginScreen">
+    <div class="login-box">
+      <h1>نوفيلا كافيه</h1>
+      <p>لوحة تحكم المدير</p>
+      <input type="text" id="loginInput" placeholder="الإيميل أو رقم الهاتف" />
+      <input type="password" id="passwordInput" placeholder="كلمة المرور" />
+      <button class="btn btn-primary" onclick="doLogin()">دخول</button>
+      <div class="error-msg" id="loginError">بيانات الدخول غير صحيحة</div>
+      <p style="margin-top:16px;font-size:0.8rem;color:#aaa">
+        الإيميل: admin@novella.com<br>
+        كلمة المرور: 123456
+      </p>
+    </div>
+  </div>
+  <div id="adminScreen">
+    <header>
+      <h1>⚙️ نوفيلا - <span id="adminName">المدير</span></h1>
+      <button class="btn btn-outline btn-sm" style="color:white;border-color:#555" onclick="doLogout()">خروج</button>
+    </header>
+    <div class="tabs">
+      <div class="tab active" data-tab="menu" onclick="switchTab('menu')">المنيو</div>
+      <div class="tab" data-tab="notifications" onclick="switchTab('notifications')">
+        النادل <span id="notifBadge" style="background:#e74c3c;color:white;border-radius:10px;padding:1px 6px;font-size:0.72rem;display:none">0</span>
+      </div>
+      <div class="tab" data-tab="reservations" onclick="switchTab('reservations')">
+        الحجوزات <span id="resBadge" style="background:#e74c3c;color:white;border-radius:10px;padding:1px 6px;font-size:0.72rem;display:none">0</span>
+      </div>
+      <div class="tab" data-tab="settings" onclick="switchTab('settings')">الإعدادات</div>
+    </div>
+    <div class="container">
+      <div id="tab-menu">
+        <div class="toolbar">
+          <button class="btn btn-success btn-sm" onclick="openAddModal()">+ إضافة صنف</button>
+          <a href="index.html" class="btn btn-outline btn-sm" target="_blank">عرض الموقع</a>
+          <a href="waiter.html" class="btn btn-outline btn-sm" target="_blank">صفحة النادل (QR)</a>
+          <a href="reserve.html" class="btn btn-outline btn-sm" target="_blank">صفحة الحجز</a>
+        </div>
+        <div id="itemsList"></div>
+      </div>
+      <div id="tab-notifications" style="display:none">
+        <div class="toolbar">
+          <button class="btn btn-outline btn-sm" onclick="loadNotifications()">🔄 تحديث</button>
+        </div>
+        <p class="hint">رابط QR للطاولات: waiter.html أو waiter.html?table=3</p>
+        <div id="notifList"></div>
+      </div>
+      <div id="tab-reservations" style="display:none">
+        <div class="toolbar">
+          <button class="btn btn-outline btn-sm" onclick="loadReservations()">🔄 تحديث</button>
+        </div>
+        <div id="resList"></div>
+      </div>
+      <div id="tab-settings" style="display:none">
+        <div class="settings-note">
+          رقم الواتساب لا يُعدّل من هنا — يُحدّد فقط من ملف البرمجة api/config.php لأسباب أمنية.
+        </div>
+        <div class="form-group"><label>اسم الكافيه (عربي)</label><input type="text" id="s_name_ar" /></div>
+        <div class="form-group"><label>اسم الكافيه (إنجليزي)</label><input type="text" id="s_name_en" /></div>
+        <div class="form-group"><label>العنوان (عربي)</label><input type="text" id="s_address_ar" /></div>
+        <div class="form-group"><label>العنوان (إنجليزي)</label><input type="text" id="s_address_en" /></div>
+        <div class="form-group"><label>رقم الهاتف للعرض</label><input type="text" id="s_phone" /></div>
+        <div class="form-group"><label>أوقات العمل (عربي)</label><input type="text" id="s_hours_ar" /></div>
+        <div class="form-group"><label>أوقات العمل (إنجليزي)</label><input type="text" id="s_hours_en" /></div>
+        <div class="form-group"><label>نبذة (عربي)</label><input type="text" id="s_about_ar" /></div>
+        <div class="form-group"><label>نبذة (إنجليزي)</label><input type="text" id="s_about_en" /></div>
+        <div class="form-group"><label>عدد الطاولات للحجز</label><input type="number" id="s_tables" min="1" max="50" /></div>
+        <div class="form-group"><label>أقصى عدد أشخاص للحجز</label><input type="number" id="s_max_party" min="1" max="20" /></div>
+        <div class="form-group">
+          <label>صورة غلاف الصفحة الرئيسية</label>
+          <input type="file" id="s_cover_file" accept="image/*" />
+          <input type="hidden" id="s_cover" value="" />
+          <div id="coverPreview" style="margin-top:8px;display:none">
+            <img id="coverPreviewImg" src="" alt="" style="width:100%;max-height:120px;object-fit:cover;border-radius:10px" />
+            <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px" onclick="clearCover()">إزالة الغلاف</button>
+          </div>
+        </div>
+        <div class="form-group"><label>نص الفوتر</label><input type="text" id="s_footer" placeholder="Novella" /></div>
+        <button class="btn btn-primary" style="margin-top:10px" onclick="saveSettings()">حفظ الإعدادات</button>
+        <div id="settingsMsg" style="margin-top:12px;font-size:0.9rem;display:none"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="itemModal">
+    <div class="modal-content">
+      <h2 id="modalTitle">إضافة صنف جديد</h2>
+      <div class="form-group"><label>التصنيف *</label>
+        <select id="itemCategory">
+          <option value="hot">مشروبات ساخنة</option>
+          <option value="cold">مشروبات باردة</option>
+          <option value="cocktails">كوكتيلات</option>
+          <option value="shisha">أركيلة</option>
+          <option value="desserts">حلويات</option>
+        </select>
+      </div>
+      <div class="form-group"><label>الاسم بالعربي *</label><input type="text" id="itemNameAr" /></div>
+      <div class="form-group"><label>الاسم بالإنجليزي</label><input type="text" id="itemNameEn" /></div>
+      <div class="form-group"><label>الوصف بالعربي</label><input type="text" id="itemDescAr" /></div>
+      <div class="form-group"><label>الوصف بالإنجليزي</label><input type="text" id="itemDescEn" /></div>
+      <div class="form-group"><label>السعر (ل.س) *</label><input type="number" id="itemPrice" /></div>
+      <div class="form-group">
+        <label>صورة الصنف</label>
+        <input type="file" id="itemImageFile" accept="image/*" />
+        <input type="hidden" id="itemImagePath" value="" />
+        <div id="itemImagePreview" style="margin-top:8px;display:none">
+          <img id="itemImagePreviewImg" src="" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:10px;border:1px solid #e0d8cc" />
+          <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px" onclick="clearItemImage()">إزالة الصورة</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveItem()">حفظ</button>
+      </div>
+    </div>
+  </div>
+  <script src="admin.js"></script>
+</body>
+</html>

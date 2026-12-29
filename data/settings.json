@@ -1,0 +1,16 @@
+{
+    "cafe_name_ar": "نوفيلا كافيه",
+    "cafe_name_en": "Novella Café",
+    "address_ar": "سوريا",
+    "address_en": "syria",
+    "phone_display": "123",
+    "working_hours_ar": "من 10 صباحاً حتى 12 مساءً",
+    "working_hours_en": "10 AM - 12 AM",
+    "tables_count": 5,
+    "reservation_slot_minutes": 60,
+    "max_party_size": 8,
+    "about_ar": "قهوتك وأركيلتك في أجواء راقية",
+    "about_en": "Your coffee & shisha in an elegant atmosphere",
+    "cover_image": "",
+    "footer_text": "Novella"
+}
