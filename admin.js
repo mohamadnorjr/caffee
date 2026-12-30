@@ -354,6 +354,13 @@ async function loadSettings() {
       document.getElementById('coverPreview').style.display = 'none';
     }
     document.getElementById('s_footer').value = s.footer_text || 'Novella';
+    const dels = s.delivery_numbers || [];
+    document.getElementById('s_del1_label').value = (dels[0] && dels[0].label_ar) || '';
+    document.getElementById('s_del1_phone').value = (dels[0] && dels[0].phone) || '';
+    document.getElementById('s_del2_label').value = (dels[1] && dels[1].label_ar) || '';
+    document.getElementById('s_del2_phone').value = (dels[1] && dels[1].phone) || '';
+    document.getElementById('s_del3_label').value = (dels[2] && dels[2].label_ar) || '';
+    document.getElementById('s_del3_phone').value = (dels[2] && dels[2].phone) || '';
   } catch (e) {}
 }
 
@@ -371,7 +378,12 @@ async function saveSettings() {
     tables_count: parseInt(document.getElementById('s_tables').value) || 5,
     max_party_size: parseInt(document.getElementById('s_max_party').value) || 8,
     cover_image: document.getElementById('s_cover').value || '',
-    footer_text: document.getElementById('s_footer').value.trim() || 'Novella'
+    footer_text: document.getElementById('s_footer').value.trim() || 'Novella',
+    delivery_numbers: [
+      { label_ar: document.getElementById('s_del1_label').value.trim() || 'توصيل 1', label_en: 'Delivery 1', phone: document.getElementById('s_del1_phone').value.trim() },
+      { label_ar: document.getElementById('s_del2_label').value.trim() || 'توصيل 2', label_en: 'Delivery 2', phone: document.getElementById('s_del2_phone').value.trim() },
+      { label_ar: document.getElementById('s_del3_label').value.trim() || 'توصيل 3', label_en: 'Delivery 3', phone: document.getElementById('s_del3_phone').value.trim() }
+    ].filter(function(n) { return n.phone; })
   };
 
   // رفع غلاف إن وُجد

@@ -71,7 +71,8 @@ function getSettings() {
             'about_ar' => '',
             'about_en' => '',
             'cover_image' => '',
-            'footer_text' => 'Novella'
+            'footer_text' => 'Novella',
+            'delivery_numbers' => []
         ];
     }
     return $s;

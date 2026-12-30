@@ -1,9 +1,9 @@
 {
     "cafe_name_ar": "نوفيلا كافيه",
     "cafe_name_en": "Novella Café",
-    "address_ar": "سوريا",
-    "address_en": "syria",
-    "phone_display": "123",
+    "address_ar": "",
+    "address_en": "",
+    "phone_display": "",
     "working_hours_ar": "من 10 صباحاً حتى 12 مساءً",
     "working_hours_en": "10 AM - 12 AM",
     "tables_count": 5,
@@ -12,5 +12,12 @@
     "about_ar": "قهوتك وأركيلتك في أجواء راقية",
     "about_en": "Your coffee & shisha in an elegant atmosphere",
     "cover_image": "",
-    "footer_text": "Novella"
+    "footer_text": "Novella",
+    "delivery_numbers": [
+        {
+            "label_ar": "توصيل 1",
+            "label_en": "Delivery 1",
+            "phone": "963995317100"
+        }
+    ]
 }

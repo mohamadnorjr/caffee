@@ -19,7 +19,8 @@ if ($method === 'PUT') {
         'working_hours_ar', 'working_hours_en',
         'tables_count', 'reservation_slot_minutes', 'max_party_size',
         'about_ar', 'about_en',
-        'cover_image', 'footer_text'
+        'cover_image', 'footer_text',
+        'delivery_numbers'
     ];
 
     foreach ($allowed as $key) {
