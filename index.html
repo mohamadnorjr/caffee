@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Novella Café | نوفيلا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a; --bg2: #121212; --gold: #c9a86c; --gold-l: #e8d5a8;
+      --text: #f5f0e6; --muted: #8a857a; --card: #161616; --border: #2a2a2a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    body.en { direction: ltr; }
+
+    #welcome {
+      position: fixed; inset: 0; z-index: 500;
+      background: radial-gradient(ellipse at center, #1a1508 0%, #0a0a0a 70%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    #welcome.hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .welcome-logo {
+      width: 130px; height: 130px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 50px rgba(201,168,108,0.3);
+      animation: logoIn 1s ease forwards, logoGlow 3s ease-in-out 1s infinite;
+      margin-bottom: 24px;
+    }
+    @keyframes logoIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+    @keyframes logoGlow {
+      0%, 100% { box-shadow: 0 0 40px rgba(201,168,108,0.25); }
+      50% { box-shadow: 0 0 60px rgba(201,168,108,0.45); }
+    }
+    .welcome-title {
+      font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--gold);
+      opacity: 0; animation: fadeUp 0.7s 0.3s forwards;
+    }
+    .welcome-phrase {
+      margin-top: 12px; font-size: 0.98rem; color: var(--muted);
+      max-width: 280px; line-height: 1.7;
+      opacity: 0; animation: fadeUp 0.7s 0.5s forwards;
+    }
+    .welcome-btn {
+      margin-top: 32px; padding: 14px 40px;
+      background: var(--gold); color: #0a0a0a; border: none; border-radius: 30px;
+      font-family: 'Cairo', sans-serif; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 28px rgba(201,168,108,0.3);
+      opacity: 0; animation: fadeUp 0.7s 0.75s forwards;
+    }
+    .welcome-btn:active { transform: scale(0.96); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #app { display: none; }
+    #app.show { display: block; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; position: relative; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(201,168,108,0.4); }
+    .brand-text { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--gold); }
+    .brand-text small { display: block; font-family: 'Cairo', sans-serif; font-size: 0.65rem; color: var(--muted); margin-top: -2px; }
+    .lang-btn {
+      background: transparent; border: 1px solid rgba(201,168,108,0.4);
+      color: var(--gold); padding: 6px 14px; border-radius: 20px;
+      font-family: 'Cairo', sans-serif; font-size: 0.8rem; cursor: pointer;
+    }
+
+    .cats-wrap {
+      padding: 0 16px 12px; display: flex; gap: 8px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .cats-wrap::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0; padding: 8px 18px; border-radius: 24px;
+      border: 1px solid rgba(201,168,108,0.3); background: transparent;
+      color: var(--muted); font-family: 'Cairo', sans-serif; font-size: 0.88rem;
+      font-weight: 600; cursor: pointer; transition: all 0.35s ease;
+    }
+    .cat-pill.active {
+      background: var(--gold); color: #0a0a0a; border-color: var(--gold);
+      box-shadow: 0 4px 18px rgba(201,168,108,0.35); transform: scale(1.04);
+    }
+
+    .stage {
+      position: relative; height: 46vh; min-height: 260px; max-height: 400px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none;
+    }
+    .stage:active { cursor: grabbing; }
+    .stage::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, rgba(201,168,108,0.1) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-img {
+      width: min(70vw, 270px); height: min(70vw, 270px); border-radius: 50%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 2px rgba(201,168,108,0.25);
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      opacity: 0; transform: scale(0.85) translateY(20px);
+      background: #161616; background-size: cover; background-position: center;
+    }
+    .hero-img.show { opacity: 1; transform: scale(1) translateY(0); }
+    .hero-img.pulse { animation: softPulse 3s ease-in-out infinite; }
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 2px rgba(201,168,108,0.25); }
+      50% { box-shadow: 0 25px 70px rgba(0,0,0,0.65), 0 0 40px rgba(201,168,108,0.3); }
+    }
+    .particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .particle {
+      position: absolute; width: 4px; height: 4px; background: var(--gold);
+      border-radius: 50%; opacity: 0; animation: floatUp 4s ease-in infinite;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(0) scale(0.5); }
+      20% { opacity: 0.55; }
+      100% { opacity: 0; transform: translateY(-120px) scale(1); }
+    }
+
+    .product-info { text-align: center; padding: 8px 24px 14px; min-height: 88px; }
+    .product-counter { font-size: 0.78rem; color: var(--gold); margin-bottom: 6px; opacity: 0; animation: fadeIn 0.5s 0.1s forwards; }
+    .product-name {
+      font-family: 'Playfair Display', serif; font-size: 1.75rem; font-weight: 600;
+      margin-bottom: 6px; opacity: 0; transform: translateY(12px); animation: slideUp 0.5s 0.15s forwards;
+    }
+    .product-desc { font-size: 0.88rem; color: var(--muted); max-width: 280px; margin: 0 auto 10px; opacity: 0; animation: fadeIn 0.5s 0.25s forwards; }
+    .product-price { font-size: 1.2rem; font-weight: 700; color: var(--gold); opacity: 0; animation: fadeIn 0.5s 0.3s forwards; }
+    @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .thumbs { display: flex; gap: 14px; justify-content: center; padding: 10px 16px 18px; overflow-x: auto; scrollbar-width: none; }
+    .thumbs::-webkit-scrollbar { display: none; }
+    .thumb { flex-shrink: 0; width: 64px; text-align: center; cursor: pointer; }
+    .thumb-circle {
+      width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 6px;
+      border: 2px solid transparent; background: #161616; background-size: cover; background-position: center;
+      transition: all 0.35s; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .thumb.active .thumb-circle {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,108,0.25), 0 6px 16px rgba(0,0,0,0.4);
+      transform: scale(1.08);
+    }
+    .thumb-label { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 64px; }
+    .thumb.active .thumb-label { color: var(--gold); font-weight: 600; }
+
+    .add-row { display: flex; justify-content: center; padding: 0 20px 20px; }
+    .add-btn-main {
+      background: var(--gold); color: #0a0a0a; border: none; padding: 14px 36px;
+      border-radius: 30px; font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer; box-shadow: 0 6px 22px rgba(201,168,108,0.35);
+    }
+    .add-btn-main:active { transform: scale(0.96); }
+    .add-btn-main:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .site-footer {
+      text-align: center; padding: 28px 20px 110px;
+      border-top: 1px solid var(--border); margin-top: 10px;
+    }
+    .footer-logo { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 12px; object-fit: cover; border: 1px solid rgba(201,168,108,0.3); }
+    .footer-name { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--gold); letter-spacing: 1px; margin-bottom: 12px; }
+    .footer-info { font-size: 0.82rem; color: var(--muted); line-height: 1.9; }
+    .footer-info a { color: var(--gold-l); text-decoration: none; }
+    .footer-line { width: 36px; height: 1px; background: rgba(201,168,108,0.35); margin: 14px auto 0; }
+
+    .cart-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg2);
+      border-top: 1px solid rgba(201,168,108,0.2); padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 100;
+      transform: translateY(100%); transition: transform 0.35s ease;
+    }
+    .cart-bar.show { transform: translateY(0); }
+    .cart-info { font-size: 0.88rem; }
+    .cart-info strong { color: var(--gold); }
+    .order-btn {
+      background: var(--gold); color: #0a0a0a; border: none; padding: 11px 22px;
+      border-radius: 24px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+
+    .toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      background: var(--gold); color: #0a0a0a; padding: 10px 22px; border-radius: 24px;
+      font-size: 0.9rem; font-weight: 600; opacity: 0; transition: all 0.3s; z-index: 300; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .loading-screen {
+      position: fixed; inset: 0; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 400; transition: opacity 0.4s;
+    }
+    .loading-screen.hide { opacity: 0; pointer-events: none; }
+    .loader {
+      width: 36px; height: 36px; border: 3px solid rgba(201,168,108,0.2);
+      border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-screen p { color: var(--muted); font-size: 0.88rem; }
+
+    #thanksScreen {
+      position: fixed; inset: 0; z-index: 600;
+      background: radial-gradient(ellipse at center, #1a1508 0%, #0a0a0a 70%);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 20px; text-align: center; overflow-y: auto;
+    }
+    #thanksScreen.show { display: flex; }
+    .thanks-emoji { font-size: 5rem; line-height: 1; margin-bottom: 12px; animation: bounceIn 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+    @keyframes bounceIn { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+    .thanks-emoji.wave { animation: bounceIn 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards, wave 1.2s 0.7s ease-in-out infinite; }
+    @keyframes wave { 0%,100%{transform:rotate(0)} 25%{transform:rotate(12deg)} 75%{transform:rotate(-12deg)} }
+    .thanks-emoji.pulse-e { animation: bounceIn 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards, pulseE 1.5s 0.7s ease-in-out infinite; }
+    @keyframes pulseE { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+    .thanks-emoji.float-e { animation: bounceIn 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards, floatE 2s 0.7s ease-in-out infinite; }
+    @keyframes floatE { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    .thanks-msg { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--gold); margin-bottom: 8px; opacity: 0; animation: fadeUp 0.6s 0.35s forwards; }
+    .thanks-sub { font-size: 0.95rem; color: var(--muted); margin-bottom: 28px; max-width: 300px; opacity: 0; animation: fadeUp 0.6s 0.5s forwards; }
+    .delivery-box {
+      width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 18px; opacity: 0; animation: fadeUp 0.6s 0.65s forwards;
+    }
+    .delivery-title { font-size: 0.95rem; font-weight: 700; color: var(--gold-l); margin-bottom: 14px; }
+    .delivery-btn {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      padding: 14px 16px; margin-bottom: 10px; background: #1a1a1a;
+      border: 1px solid rgba(201,168,108,0.3); border-radius: 12px;
+      color: var(--text); text-decoration: none; font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem; font-weight: 600;
+    }
+    .delivery-btn:last-child { margin-bottom: 0; }
+    .delivery-btn .wa-icon { color: #25D366; font-size: 1.2rem; }
+    .delivery-empty { color: var(--muted); font-size: 0.88rem; }
+    .thanks-again {
+      margin-top: 24px; padding: 12px 28px; background: transparent;
+      border: 1px solid rgba(201,168,108,0.4); color: var(--gold); border-radius: 24px;
+      font-family: 'Cairo', sans-serif; font-size: 0.9rem; cursor: pointer;
+      opacity: 0; animation: fadeUp 0.6s 0.85s forwards;
+    }
+  </style>
+</head>
+<body>
+  <div id="welcome">
+    <img class="welcome-logo" src="uploads/logo.jpg" alt="Novella" />
+    <div class="welcome-title" id="welcomeTitle">Novella Café</div>
+    <p class="welcome-phrase" id="welcomePhrase">حيث تلتقي القهوة بالأناقة</p>
+    <button class="welcome-btn" id="welcomeBtn" onclick="enterApp()">ادخل المنيو</button>
+  </div>
+
+  <div class="loading-screen" id="loadingScreen" style="display:none">
+    <div class="loader"></div>
+    <p id="loadingText">جاري تحميل المنيو...</p>
+  </div>
+
+  <div id="app">
+    <div class="topbar">
+      <div class="brand">
+        <img src="uploads/logo.jpg" alt="" />
+        <div class="brand-text">Novella<small id="brandSub">نوفيلا كافيه</small></div>
+      </div>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+    </div>
+    <div class="cats-wrap" id="cats"></div>
+    <div class="stage" id="stage">
+      <div class="particles" id="particles"></div>
+      <div class="hero-img" id="heroImg"></div>
+    </div>
+    <div class="product-info">
+      <div class="product-counter" id="pCounter"></div>
+      <div class="product-name" id="pName"></div>
+      <div class="product-desc" id="pDesc"></div>
+      <div class="product-price" id="pPrice"></div>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="add-row">
+      <button class="add-btn-main" id="addBtn" onclick="addCurrent()">أضف للطلب</button>
+    </div>
+    <footer class="site-footer" id="siteFooter">
+      <img class="footer-logo" src="uploads/logo.jpg" alt="" />
+      <div class="footer-name" id="footerName">Novella Café</div>
+      <div class="footer-info" id="footerInfo"></div>
+      <div class="footer-line"></div>
+    </footer>
+    <div class="cart-bar" id="cartBar">
+      <div class="cart-info">
+        <strong id="cartCount">0</strong> <span id="cartLabel">أصناف</span><br>
+        <span id="cartTotal">0 ل.س</span>
+      </div>
+      <button class="order-btn" onclick="sendOrder()" id="orderBtn">اطلب الآن</button>
+    </div>
+  </div>
+
+  <div id="thanksScreen">
+    <div class="thanks-emoji" id="thanksEmoji">😊</div>
+    <div class="thanks-msg" id="thanksMsg">شكراً لطلبك!</div>
+    <p class="thanks-sub" id="thanksSub">طلبك قيد التحضير بكل حب</p>
+    <div class="delivery-box">
+      <div class="delivery-title" id="deliveryTitle">تواصل مع التوصيل</div>
+      <div id="deliveryList"></div>
+    </div>
+    <button class="thanks-again" id="thanksAgain" onclick="backToMenu()">طلب جديد</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="menu-app.js"></script>
+</body>
+</html>

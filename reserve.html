@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجز طاولة | نوفيلا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a1a1a;
+      --secondary: #c9a86c;
+      --bg: #faf7f2;
+      --success: #27ae60;
+      --border: #e0d8cc;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 20px;
+      padding-bottom: 40px;
+    }
+    header {
+      text-align: center;
+      padding: 20px 0 10px;
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: var(--secondary);
+    }
+    .logo span {
+      display: block;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.85rem;
+      color: #999;
+    }
+    h1 {
+      font-size: 1.3rem;
+      margin: 16px 0 6px;
+      text-align: center;
+    }
+    .sub {
+      text-align: center;
+      color: #888;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px 20px;
+      max-width: 420px;
+      margin: 0 auto;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+    label:first-child { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      background: #fafafa;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--secondary);
+    }
+    textarea { resize: none; height: 70px; }
+    .avail {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .avail.ok { background: #d4edda; color: #155724; display: block; }
+    .avail.full { background: #f8d7da; color: #721c24; display: block; }
+    .btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--secondary);
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 30px 20px;
+    }
+    .success-box h2 { color: var(--success); margin-bottom: 10px; }
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      color: #999;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+    .error { color: #c0392b; font-size: 0.9rem; margin-top: 10px; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Novella<span>نوفيلا كافيه</span></div>
+    <h1>حجز طاولة</h1>
+    <p class="sub" id="tablesInfo">جاري التحميل...</p>
+  </header>
+
+  <div class="card" id="formCard">
+    <label>الاسم *</label>
+    <input type="text" id="name" placeholder="اسمك الكامل" />
+
+    <label>رقم الهاتف *</label>
+    <input type="tel" id="phone" placeholder="09xxxxxxxx" />
+
+    <label>التاريخ *</label>
+    <input type="date" id="date" />
+
+    <label>الوقت *</label>
+    <select id="time">
+      <option value="">اختر الوقت</option>
+      <option value="10:00">10:00 ص</option>
+      <option value="11:00">11:00 ص</option>
+      <option value="12:00">12:00 م</option>
+      <option value="13:00">1:00 م</option>
+      <option value="14:00">2:00 م</option>
+      <option value="15:00">3:00 م</option>
+      <option value="16:00">4:00 م</option>
+      <option value="17:00">5:00 م</option>
+      <option value="18:00">6:00 م</option>
+      <option value="19:00">7:00 م</option>
+      <option value="20:00">8:00 م</option>
+      <option value="21:00">9:00 م</option>
+      <option value="22:00">10:00 م</option>
+      <option value="23:00">11:00 م</option>
+    </select>
+
+    <div class="avail" id="availBox"></div>
+
+    <label>عدد الأشخاص *</label>
+    <select id="guests">
+      <option value="1">1</option>
+      <option value="2" selected>2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="7">7</option>
+      <option value="8">8</option>
+    </select>
+
+    <label>ملاحظة (اختياري)</label>
+    <textarea id="note" placeholder="مناسبة خاصة، طلبات خاصة..."></textarea>
+
+    <button class="btn" id="submitBtn" onclick="submitReservation()">إرسال طلب الحجز</button>
+    <div class="error" id="errorMsg"></div>
+  </div>
+
+  <div class="card success-box" id="successBox">
+    <h2>✓ تم إرسال الطلب</h2>
+    <p>طلب الحجز بانتظار تأكيد الإدارة.<br>سنتواصل معك قريباً.</p>
+  </div>
+
+  <a href="index.html" class="back">العودة للمنيو</a>
+
+  <script>
+    let tablesCount = 5;
+
+    // تاريخ اليوم كحد أدنى
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('date').min = today;
+    document.getElementById('date').value = today;
+
+    // تحميل الإعدادات
+    fetch('api/settings.php')
+      .then(r => r.json())
+      .then(s => {
+        tablesCount = s.tables_count || 5;
+        document.getElementById('tablesInfo').textContent =
+          `عدد الطاولات المتاحة للحجز: ${tablesCount}`;
+        const maxG = s.max_party_size || 8;
+        const gSel = document.getElementById('guests');
+        gSel.innerHTML = '';
+        for (let i = 1; i <= maxG; i++) {
+          gSel.innerHTML += `<option value="${i}" ${i===2?'selected':''}>${i}</option>`;
+        }
+      })
+      .catch(() => {
+        document.getElementById('tablesInfo').textContent = 'حجز طاولة مسبقاً';
+      });
+
+    // فحص التوفر عند تغيير التاريخ أو الوقت
+    async function checkAvailability() {
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+      const box = document.getElementById('availBox');
+      if (!date || !time) {
+        box.className = 'avail';
+        return;
+      }
+      try {
+        const res = await fetch(`api/reservations.php?action=availability&date=${date}&time=${time}`);
+        const data = await res.json();
+        if (data.available > 0) {
+          box.className = 'avail ok';
+          box.textContent = `✓ متاح — ${data.available} من ${data.total_tables} طاولة فاضية`;
+        } else {
+          box.className = 'avail full';
+          box.textContent = '✗ ممتلئ — لا توجد طاولات في هذا الوقت';
+        }
+      } catch (e) {
+        box.className = 'avail';
+      }
+    }
+
+    document.getElementById('date').addEventListener('change', checkAvailability);
+    document.getElementById('time').addEventListener('change', checkAvailability);
+
+    async function submitReservation() {
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+      const guests = document.getElementById('guests').value;
+      const note = document.getElementById('note').value.trim();
+      const err = document.getElementById('errorMsg');
+      const btn = document.getElementById('submitBtn');
+
+      err.style.display = 'none';
+
+      if (!name || !phone || !date || !time) {
+        err.textContent = 'يرجى تعبئة جميع الحقول المطلوبة';
+        err.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'جاري الإرسال...';
+
+      try {
+        const res = await fetch('api/reservations.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, date, time, guests: parseInt(guests), note })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          document.getElementById('formCard').style.display = 'none';
+          document.getElementById('successBox').style.display = 'block';
+        } else {
+          err.textContent = data.error || 'حدث خطأ';
+          err.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'إرسال طلب الحجز';
+        }
+      } catch (e) {
+        err.textContent = 'خطأ في الاتصال';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'إرسال طلب الحجز';
+      }
+    }
+  </script>
+</body>
+</html>

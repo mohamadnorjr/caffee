@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم | نوفيلا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a; --card: #141414; --gold: #c9a86c; --gold-l: #e8d5a8;
+      --text: #f0ebe3; --muted: #8a857a; --border: #2a2a2a;
+      --success: #2d6a4f; --danger: #9b2226; --olive: #3d4a30;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    #loginScreen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+    .login-box {
+      background: var(--card); padding: 36px 28px; border-radius: 16px;
+      border: 1px solid var(--border); width: 100%; max-width: 360px; text-align: center;
+    }
+    .login-box img { width: 90px; height: 90px; border-radius: 50%; margin-bottom: 16px; object-fit: cover; }
+    .login-box h1 { font-size: 1.2rem; color: var(--gold); margin-bottom: 6px; }
+    .login-box p { color: var(--muted); margin-bottom: 20px; font-size: 0.88rem; }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+      font-family: 'Cairo', sans-serif; font-size: 0.95rem; margin-bottom: 10px;
+      background: #1a1a1a; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+    .btn {
+      padding: 11px 18px; border: none; border-radius: 10px;
+      font-family: 'Cairo', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--gold); color: #0a0a0a; width: 100%; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; padding: 7px 12px; font-size: 0.82rem; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
+    .error-msg { color: #e07470; font-size: 0.88rem; margin-top: 8px; display: none; }
+    #adminScreen { display: none; }
+    header {
+      background: #111; border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50;
+    }
+    header h1 { font-size: 1rem; color: var(--gold); display: flex; align-items: center; gap: 10px; }
+    header h1 img { width: 32px; height: 32px; border-radius: 50%; }
+    .tabs {
+      display: flex; background: #111; border-bottom: 1px solid var(--border);
+      position: sticky; top: 49px; z-index: 40; overflow-x: auto;
+    }
+    .tab {
+      flex-shrink: 0; padding: 12px 14px; cursor: pointer; font-weight: 600;
+      font-size: 0.85rem; border-bottom: 3px solid transparent; color: var(--muted);
+    }
+    .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .container { max-width: 900px; margin: 0 auto; padding: 16px 14px 50px; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px;
+      margin-bottom: 10px; border: 1px solid var(--border);
+    }
+    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .item-info h3 { font-size: 0.95rem; margin-bottom: 3px; }
+    .item-info .meta { font-size: 0.8rem; color: var(--muted); }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; }
+    .badge-on { background: #1b4332; color: #95d5b2; }
+    .badge-off { background: #3d1a1a; color: #e07470; }
+    .badge-pending { background: #3d3520; color: var(--gold); }
+    .section-title {
+      font-size: 0.95rem; color: var(--gold); margin: 22px 0 12px;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .section-title:first-child { margin-top: 0; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.85rem; margin-bottom: 4px; font-weight: 600; color: var(--muted); }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle {
+      width: 48px; height: 28px; border-radius: 14px; background: #333;
+      position: relative; cursor: pointer; transition: background 0.2s; border: none;
+    }
+    .toggle.on { background: var(--gold); }
+    .toggle::after {
+      content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%;
+      background: #fff; top: 3px; left: 3px; transition: transform 0.2s;
+    }
+    .toggle.on::after { transform: translateX(20px); }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      z-index: 100; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: var(--card); border-radius: 16px; padding: 22px;
+      width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+      border: 1px solid var(--border);
+    }
+    .modal-content h2 { margin-bottom: 14px; font-size: 1.1rem; color: var(--gold); }
+    .form-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .form-actions .btn { flex: 1; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .phrase-card { background: #1a1a1a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div id="loginScreen">
+    <div class="login-box">
+      <img src="uploads/logo.jpg" alt="Novella" onerror="this.style.display='none'" />
+      <h1>نوفيلا كافيه</h1>
+      <p>لوحة تحكم المدير</p>
+      <input type="text" id="loginInput" placeholder="الإيميل أو رقم الهاتف" />
+      <input type="password" id="passwordInput" placeholder="كلمة المرور" />
+      <button class="btn btn-primary" onclick="doLogin()">دخول</button>
+      <div class="error-msg" id="loginError">بيانات الدخول غير صحيحة</div>
+      <p style="margin-top:14px;font-size:0.78rem;color:#555">admin@novella.com / 123456</p>
+    </div>
+  </div>
+
+  <div id="adminScreen">
+    <header>
+      <h1><img src="uploads/logo.jpg" alt="" /> نوفيلا</h1>
+      <button class="btn btn-outline btn-sm" onclick="doLogout()">خروج</button>
+    </header>
+    <div class="tabs">
+      <div class="tab active" data-tab="menu" onclick="switchTab('menu')">المنيو</div>
+      <div class="tab" data-tab="categories" onclick="switchTab('categories')">التصنيفات</div>
+      <div class="tab" data-tab="notifications" onclick="switchTab('notifications')">النادل <span id="notifBadge" style="background:#9b2226;color:#fff;border-radius:10px;padding:1px 6px;font-size:0.7rem;display:none">0</span></div>
+      <div class="tab" data-tab="settings" onclick="switchTab('settings')">الإعدادات</div>
+    </div>
+
+    <div class="container">
+      <!-- MENU -->
+      <div id="tab-menu">
+        <div class="toolbar">
+          <button class="btn btn-success btn-sm" onclick="openAddModal()">+ إضافة صنف</button>
+          <a href="index.html" class="btn btn-outline btn-sm" target="_blank">عرض الموقع</a>
+          <a href="waiter.html" class="btn btn-outline btn-sm" target="_blank">صفحة النادل</a>
+        </div>
+        <div id="itemsList"></div>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div id="tab-categories" style="display:none">
+        <div class="toolbar">
+          <button class="btn btn-success btn-sm" onclick="openCatModal()">+ تصنيف جديد</button>
+        </div>
+        <p class="hint">مثال: مشروبات ساخنة، مشروبات باردة، أركيلة، حلويات...</p>
+        <div id="catsList"></div>
+      </div>
+
+      <!-- WAITER -->
+      <div id="tab-notifications" style="display:none">
+        <div class="toolbar">
+          <button class="btn btn-outline btn-sm" onclick="loadNotifications()">🔄 تحديث</button>
+        </div>
+        <p class="hint">رابط QR: waiter.html أو waiter.html?table=3</p>
+        <div id="notifList"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="tab-settings" style="display:none">
+        <div class="section-title">① الهوية والعبارات</div>
+        <div class="form-group"><label>اسم الكافيه (عربي)</label><input id="s_name_ar" /></div>
+        <div class="form-group"><label>اسم الكافيه (إنجليزي)</label><input id="s_name_en" /></div>
+        <div class="form-group"><label>عبارة الترحيب الرئيسية (عربي)</label><input id="s_welcome_ar" placeholder="حيث تلتقي القهوة بالأناقة" /></div>
+        <div class="form-group"><label>عبارة الترحيب (إنجليزي)</label><input id="s_welcome_en" /></div>
+        <div class="form-group"><label>نبذة قصيرة (عربي)</label><input id="s_about_ar" /></div>
+        <div class="form-group"><label>نبذة (إنجليزي)</label><input id="s_about_en" /></div>
+
+        <div class="section-title">② تفعيل الميزات</div>
+        <div class="toggle-row">
+          <div><strong>تفعيل الطلب عبر واتساب</strong><div class="hint" style="margin:0">عند الطلب تُرسل الفاتورة على واتساب</div></div>
+          <button type="button" class="toggle" id="tog_order" onclick="toggleBtn(this)"></button>
+        </div>
+        <div class="form-group" style="margin-top:12px"><label>رقم واتساب استلام الطلبات</label>
+          <input id="s_order_wa" placeholder="9639xxxxxxxx" dir="ltr" />
+          <p class="hint">بدون + — هذا الرقم يستقبل نص الفاتورة عند كل طلب</p>
+        </div>
+        <div class="toggle-row">
+          <div><strong>تفعيل طلب النادل</strong><div class="hint" style="margin:0">صفحة QR على الطاولات</div></div>
+          <button type="button" class="toggle" id="tog_waiter" onclick="toggleBtn(this)"></button>
+        </div>
+
+        <div class="section-title">③ أرقام التوصيل (للعميل بعد الطلب)</div>
+        <p class="hint">تظهر للعميل بعد إتمام الطلب — الضغط يفتح واتساب</p>
+        <div class="form-group"><label>وصف 1</label><input id="s_del1_label" placeholder="توصيل 1" /></div>
+        <div class="form-group"><label>رقم واتساب 1</label><input id="s_del1_phone" placeholder="9639xxxxxxxx" dir="ltr" /></div>
+        <div class="form-group"><label>وصف 2</label><input id="s_del2_label" /></div>
+        <div class="form-group"><label>رقم واتساب 2</label><input id="s_del2_phone" dir="ltr" /></div>
+        <div class="form-group"><label>وصف 3</label><input id="s_del3_label" /></div>
+        <div class="form-group"><label>رقم واتساب 3</label><input id="s_del3_phone" dir="ltr" /></div>
+
+        <div class="section-title">④ الفوتر وبيانات التواصل</div>
+        <div class="form-group"><label>نص الفوتر / الاسم</label><input id="s_footer" /></div>
+        <div class="form-group"><label>العنوان (عربي)</label><input id="s_address_ar" /></div>
+        <div class="form-group"><label>العنوان (إنجليزي)</label><input id="s_address_en" /></div>
+        <div class="form-group"><label>رابط الموقع على الخريطة (Google Maps)</label><input id="s_location" placeholder="https://maps.google.com/..." dir="ltr" /></div>
+        <div class="form-group"><label>البريد الإلكتروني</label><input id="s_email" type="email" dir="ltr" /></div>
+        <div class="form-group"><label>هاتف للعرض</label><input id="s_phone" dir="ltr" /></div>
+        <div class="form-group"><label>أوقات العمل (عربي)</label><input id="s_hours_ar" /></div>
+        <div class="form-group"><label>أوقات العمل (إنجليزي)</label><input id="s_hours_en" /></div>
+
+        <div class="section-title">⑤ عبارات شاشة الشكر</div>
+        <p class="hint">كل طلب يختار عبارة عشوائية من القائمة. عدّل أو أضف كما تريد.</p>
+        <div id="phrasesList"></div>
+        <button class="btn btn-outline btn-sm" style="margin-bottom:16px" onclick="addPhrase()">+ عبارة جديدة</button>
+
+        <button class="btn btn-primary" style="margin-top:8px" onclick="saveSettings()">حفظ كل الإعدادات</button>
+        <div id="settingsMsg" style="margin-top:12px;font-size:0.9rem;display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Item Modal -->
+  <div class="modal" id="itemModal">
+    <div class="modal-content">
+      <h2 id="modalTitle">إضافة صنف</h2>
+      <div class="form-group"><label>التصنيف *</label><select id="itemCategory"></select></div>
+      <div class="form-group"><label>الاسم بالعربي *</label><input id="itemNameAr" /></div>
+      <div class="form-group"><label>الاسم بالإنجليزي</label><input id="itemNameEn" /></div>
+      <div class="form-group"><label>الوصف بالعربي</label><input id="itemDescAr" /></div>
+      <div class="form-group"><label>الوصف بالإنجليزي</label><input id="itemDescEn" /></div>
+      <div class="form-group"><label>السعر (ل.س) *</label><input type="number" id="itemPrice" /></div>
+      <div class="form-group">
+        <label>صورة الصنف</label>
+        <input type="file" id="itemImageFile" accept="image/*" />
+        <input type="hidden" id="itemImagePath" value="" />
+        <div id="itemImagePreview" style="margin-top:8px;display:none">
+          <img id="itemImagePreviewImg" src="" style="width:80px;height:80px;object-fit:cover;border-radius:10px" />
+          <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px" onclick="clearItemImage()">إزالة</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveItem()">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal" id="catModal">
+    <div class="modal-content">
+      <h2 id="catModalTitle">تصنيف جديد</h2>
+      <div class="form-group"><label>الاسم بالعربي *</label><input id="catNameAr" /></div>
+      <div class="form-group"><label>الاسم بالإنجليزي</label><input id="catNameEn" /></div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeCatModal()">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveCat()">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

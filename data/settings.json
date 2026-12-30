@@ -1,0 +1,59 @@
+{
+    "cafe_name_ar": "نوفيلا كافيه",
+    "cafe_name_en": "Novella Café",
+    "welcome_phrase_ar": "حيث تلتقي القهوة بالأناقة",
+    "welcome_phrase_en": "Where coffee meets elegance",
+    "address_ar": "نوفيلا",
+    "address_en": "novela",
+    "location_url": "http:\/\/localhost\/novella-php\/admin.html",
+    "email": "http:\/\/localhost\/novella-php\/admin.html@novel.com",
+    "footer_text": "Novella Café",
+    "phone_display": "123",
+    "working_hours_ar": "من 10 صباحاً حتى 12 مساءً",
+    "working_hours_en": "10 AM - 12 AM",
+    "about_ar": "قهوتك وأركيلتك في أجواء راقية",
+    "about_en": "Your coffee & shisha in an elegant atmosphere",
+    "order_enabled": false,
+    "waiter_enabled": false,
+    "order_whatsapp": "",
+    "delivery_numbers": [],
+    "thanks_phrases": [
+        {
+            "emoji": "😊",
+            "ar": "شكراً لطلبك!",
+            "en": "Thank you!",
+            "sub_ar": "طلبك قيد التحضير بكل حب",
+            "sub_en": "Your order is being prepared with love"
+        },
+        {
+            "emoji": "🥰",
+            "ar": "يا سلام على ذوقك!",
+            "en": "Great taste!",
+            "sub_ar": "رح يوصلك الطلب طازج ودافي",
+            "sub_en": "Fresh and warm, coming your way"
+        },
+        {
+            "emoji": "🎉",
+            "ar": "طلبك وصِل إلينا!",
+            "en": "Order received!",
+            "sub_ar": "نحضّره هلق... استنى لحظة",
+            "sub_en": "Preparing it now... just a moment"
+        },
+        {
+            "emoji": "☕",
+            "ar": "قهوتك في الطريق!",
+            "en": "Coffee on the way!",
+            "sub_ar": "أحلى يوم يبدأ من نوفيلا",
+            "sub_en": "The best day starts at Novella"
+        },
+        {
+            "emoji": "✨",
+            "ar": "تم استلام طلبك بنجاح",
+            "en": "Order confirmed!",
+            "sub_ar": "شكراً لثقتك بنوفيلا",
+            "sub_en": "Thank you for trusting Novella"
+        }
+    ],
+    "tables_count": 5,
+    "max_party_size": 8
+}
